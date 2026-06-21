@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tank Arena</title>
+    <style>
+      :root { --accent:#ff6a3d; }
+      * { box-sizing: border-box; }
+      body { margin: 0; overflow: hidden; background:#000; font-family:'Segoe UI', system-ui, sans-serif; }
+      #app { width: 100vw; height: 100vh; }
+      #ui-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+
+      /* Cinematic vignette + scanline overlay */
+      #vignette {
+        position:absolute; inset:0; pointer-events:none; display:none;
+        background: radial-gradient(120% 120% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
+        mix-blend-mode:multiply;
+      }
+
+      .hb { position:absolute; width:54px; height:6px; background:#3a0d0d;
+        border:1px solid rgba(0,0,0,0.6); border-radius:3px; transform:translate(-50%,-50%);
+        box-shadow:0 0 6px rgba(0,0,0,0.5); overflow:hidden; }
+      .hb-inner { height:100%; background:linear-gradient(90deg,#5dff8a,#2ecc71); transition:width .12s ease; }
+
+      /* Bottom-left HUD */
+      #hud { display:none; position:absolute; bottom:26px; left:26px; color:#eaf1ff;
+        text-shadow:0 2px 6px rgba(0,0,0,0.7); }
+      .hud-label { font-size:11px; letter-spacing:2px; opacity:.7; margin-bottom:4px; }
+      .bar { width:280px; height:18px; border-radius:9px; background:rgba(10,16,28,0.7);
+        border:1px solid rgba(255,255,255,0.15); overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.5); }
+      .bar > div { height:100%; transition:width .12s ease; }
+      #hud-hp-bar { width:100%; background:linear-gradient(90deg,#5dff8a,#2ecc71); }
+      #hud-hp-text { font-size:22px; font-weight:800; margin-bottom:2px; }
+      #fuel-wrap { display:none; margin-top:12px; }
+      #hud-fuel-bar { width:100%; background:linear-gradient(90deg,#ffd34d,#ff6a00); }
+
+      /* Crosshair */
+      #crosshair { display:none; position:absolute; left:50%; top:50%; width:34px; height:34px;
+        transform:translate(-50%,-50%); pointer-events:none; }
+      #crosshair::before, #crosshair::after { content:''; position:absolute; background:rgba(255,255,255,0.85);
+        box-shadow:0 0 4px rgba(0,0,0,0.8); }
+      #crosshair::before { left:50%; top:0; width:2px; height:34px; transform:translateX(-50%); }
+      #crosshair::after { top:50%; left:0; height:2px; width:34px; transform:translateY(-50%); }
+      #crosshair i { position:absolute; left:50%; top:50%; width:6px; height:6px; border-radius:50%;
+        transform:translate(-50%,-50%); background:var(--accent); box-shadow:0 0 8px var(--accent); }
+
+      /* Top-right scoreboard */
+      #scoreboard { display:none; position:absolute; top:18px; right:18px; min-width:170px;
+        background:rgba(12,18,30,0.7); border:1px solid rgba(255,255,255,0.12); border-radius:12px;
+        padding:10px 12px; color:#dfe8fb; font-size:13px; backdrop-filter:blur(6px); }
+      #scoreboard h4 { margin:0 0 6px; font-size:11px; letter-spacing:2px; opacity:.7; font-weight:700; }
+      .score-row { display:flex; justify-content:space-between; gap:14px; padding:2px 0; }
+      .score-row b { color:#ffd34d; }
+
+      /* Death overlay */
+      #death { display:none; position:absolute; inset:0; align-items:center; justify-content:center;
+        flex-direction:column; color:#fff; background:rgba(120,0,0,0.18); pointer-events:none; }
+      #death h2 { font-size:54px; margin:0; letter-spacing:6px; text-shadow:0 0 30px rgba(255,40,40,0.6); }
+      #death p { font-size:18px; opacity:.85; }
+
+      /* Damage flash */
+      #dmg-flash { position:absolute; inset:0; background:rgba(255,0,0,0.0); pointer-events:none;
+        transition:background .08s ease; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="ui-layer">
+      <div id="vignette"></div>
+      <div id="dmg-flash"></div>
+      <div id="health-bars"></div>
+
+      <div id="crosshair"><i></i></div>
+
+      <div id="scoreboard"><h4>SCOREBOARD</h4><div id="score-list"></div></div>
+
+      <div id="hud">
+        <div class="hud-label">INTEGRITY</div>
+        <div id="hud-hp-text"><span id="hud-hp">100</span><span style="opacity:.5; font-size:15px;"> / <span id="hud-maxHp">100</span></span></div>
+        <div class="bar"><div id="hud-hp-bar"></div></div>
+        <div id="fuel-wrap">
+          <div class="hud-label" style="color:#ffcf66;">🔥 FUEL</div>
+          <div class="bar"><div id="hud-fuel-bar"></div></div>
+        </div>
+      </div>
+
+      <div id="death">
+        <h2>DESTROYED</h2>
+        <p>Respawning…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
