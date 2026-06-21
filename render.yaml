@@ -1,24 +1,11 @@
+# Single web service: builds the client (Vite) and the server, then the
+# server serves the static client AND the socket.io game on one URL.
 services:
   - type: web
-    name: tank-arena-server
+    name: tanki-online
     runtime: node
-    buildCommand: cd server && npm install && npm run build
-    startCommand: cd server && npm start
+    buildCommand: npm install && npm run build
+    startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: "10000"
-
-  - type: web
-    name: tank-arena-client
-    runtime: static
-    buildCommand: cd client && npm install && npm run build
-    staticPublishPath: client/dist
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=31536000
-    envVars:
-      - key: VITE_SERVER_URL
-        sync: false

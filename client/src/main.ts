@@ -17,7 +17,9 @@ new Terrain(engine.scene, 200);
 const cameraManager = new CameraManager(engine.camera);
 engine.addUpdatable(cameraManager);
 
-const serverUrl = (import.meta as any).env?.VITE_SERVER_URL || 'http://localhost:10000';
+const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const serverUrl =
+  (import.meta as any).env?.VITE_SERVER_URL || (isLocal ? 'http://localhost:10000' : location.origin);
 const client = new SocketClient(serverUrl);
 const controls = new Controls(client, cameraManager);
 engine.addUpdatable(controls);
